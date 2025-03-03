@@ -24,7 +24,6 @@ admin.initializeApp({
 const db = admin.database();
 
 app.post("/members", async (req, res) => {
-  console.log('on /member post request');
   try {
     const { end_date, name, reg_no, start_date, token } = req.body;
     const ref = db.ref("members");
@@ -53,7 +52,6 @@ app.post("/members", async (req, res) => {
 });
 
 app.get("/members", async (req, res) => {
-  console.log('on /member get request');
   try {
     const snapshot = await db.ref("members").once("value");
     const membersData = snapshot.val();
