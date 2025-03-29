@@ -23,6 +23,78 @@ admin.initializeApp({
 
 const db = admin.database();
 
+
+// app.patch("/update_token", async(req, res) => {
+//   try {
+//     const { reg_no, token } = req.body;
+
+//     // Ensure token is a valid number
+//     const tokenValue = Number(token);
+
+//     if (isNaN(tokenValue)) {
+//       return res.status(400).json({ message: "Invalid token value" });
+//     }
+
+//     const ref = db.ref("members");
+//     const newUser = ref.child(reg_no);
+//     console.log("newuser ",newUser);
+//     // Update token by decreasing it by 1
+//     await newUser.update({ "token": tokenValue - 1 });
+
+//     res.status(200).json({ message: "Token updated successfully", id: newUser.key });
+//   } catch (error) {
+//     console.error("Error during data updating:", error);
+//     res.status(500).json({ message: "Failed to update data", error: error.message });
+//   }
+// });
+
+
+// app.patch('/update/:id', async (req, res) => {
+//   try {
+//     const docId = req.params.id;
+//     console.log("id ",docId);
+    
+//     const updateData = req.body; // Ensure this is correctly structured
+
+//     console.log("Update Data:", updateData);
+
+//     await db.collection('members').doc(docId).update(updateData);
+    
+//     res.status(200).json({ message: "Document updated successfully" });
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// });
+
+app.patch('/update/:id', async (req, res) => {
+  try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const token = updateData.token;
+      console.log("token ",token);
+      console.log("id ",id);
+      console.log("updateData ",updateData);
+
+      const userRef = db.ref(`members/${updateData.reg_no}`);
+
+      // Check if the user exists before updating
+      const snapshot = await userRef.once("value");
+  
+      if (!snapshot.exists()) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Update only the token field
+      await userRef.update({ token });
+  
+      return res.status(200).json({ message: "Token updated successfully" });
+
+  } catch (error) {
+      console.error("Error updating data:", error);
+      res.status(500).json({ error: "Failed to update data" });
+  }
+});
+
 app.post("/members", async (req, res) => {
   try {
     const { end_date, name, reg_no, start_date, token } = req.body;
@@ -70,6 +142,7 @@ app.get("/members", async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log("server is starting");
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`server is starting on port ${PORT}`);
 });
